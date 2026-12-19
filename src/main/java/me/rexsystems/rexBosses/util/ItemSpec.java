@@ -66,7 +66,7 @@ public final class ItemSpec {
         }
         String materialName = section.getString("material", section.getString("type", "STONE"));
         Material material = Registries.material(materialName);
-        if (material == null || material.isAir()) {
+        if (material == null || isAir(material)) {
             if (problems != null) {
                 problems.add(where + ": unknown material '" + materialName + "'");
             }
@@ -127,7 +127,7 @@ public final class ItemSpec {
         }
         if (value instanceof String text) {
             Material material = Registries.material(text);
-            if (material == null || material.isAir()) {
+            if (material == null || isAir(material)) {
                 if (problems != null) {
                     problems.add(where + ": unknown material '" + text + "'");
                 }
@@ -136,6 +136,14 @@ public final class ItemSpec {
             return new ItemSpec(material, 1, 1, null, List.of(), Map.of(), false, null, null, null, List.of());
         }
         return null;
+    }
+
+    /**
+     * Name check instead of {@code Material#isAir()}, which needs a running server on newer APIs.
+     */
+    static boolean isAir(Material material) {
+        String name = material.name();
+        return name.equals("AIR") || name.endsWith("_AIR");
     }
 
     public Material material() {
