@@ -39,7 +39,7 @@ public final class RexBosses extends JavaPlugin {
     /**
      * bStats plugin ID. Left at 0 until the RexBosses page exists on bstats.org; metrics stay off while it is 0.
      */
-    private static final int BSTATS_PLUGIN_ID = 0;
+    private static final int BSTATS_PLUGIN_ID = 36152;
 
     private ConfigManager configManager;
     private StorageService storage;
