@@ -1,0 +1,15 @@
+{
+  "title": "RexBosses",
+  "slug": "rexbosses",
+  "summary": "Custom bosses for Paper, Purpur and Folia. Health phases, 18 kinds of abilities with dodgeable warning circles, minions, arenas, scheduled spawns and rewards split by damage dealt.",
+  "categories": [
+    "mobs",
+    "adventure"
+  ],
+  "loaders": [
+    "paper",
+    "purpur",
+    "folia"
+  ],
+  "min_game_version": "1.21"
+}
