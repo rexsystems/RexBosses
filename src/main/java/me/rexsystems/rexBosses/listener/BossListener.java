@@ -83,6 +83,16 @@ public final class BossListener implements Listener {
         return null;
     }
 
+    /**
+     * The entity that really caused a hit: the shooter of a projectile, or the damager itself.
+     */
+    private static Entity source(Entity damager) {
+        if (damager instanceof Projectile projectile && projectile.getShooter() instanceof Entity shooter) {
+            return shooter;
+        }
+        return damager;
+    }
+
     // ----------------------------------------------------------------- damage to bosses
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -103,8 +113,9 @@ public final class BossListener implements Listener {
         Player attacker = null;
         if (event instanceof EntityDamageByEntityEvent byEntity) {
             Entity damager = byEntity.getDamager();
-            if (damager == boss.entity() || bosses().projectileOwner(damager) != null || bosses().byEntity(damager) != null
-                    || bosses().isMinion(damager)) {
+            Entity source = source(damager);
+            if (source == boss.entity() || bosses().projectileOwner(damager) != null || bosses().byEntity(source) != null
+                    || bosses().isMinion(source)) {
                 event.setCancelled(true);
                 return;
             }
@@ -131,14 +142,18 @@ public final class BossListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBossAttack(EntityDamageByEntityEvent event) {
         Entity damager = event.getDamager();
+        Entity source = source(damager);
         ActiveBoss boss = bosses().byEntity(damager);
         boolean projectile = false;
         if (boss == null) {
             boss = bosses().projectileOwner(damager);
+            if (boss == null && source != damager) {
+                boss = bosses().byEntity(source);
+            }
             projectile = boss != null;
         }
         if (boss == null) {
-            ActiveBoss owner = bosses().minionOwner(damager);
+            ActiveBoss owner = bosses().minionOwner(source);
             if (owner != null && settings().preventMinionTeamDamage()
                     && (bosses().byEntity(event.getEntity()) == owner || bosses().minionOwner(event.getEntity()) == owner)) {
                 event.setCancelled(true);
@@ -150,6 +165,9 @@ public final class BossListener implements Listener {
             event.setCancelled(true);
             return;
         }
+        if (victim instanceof Player) {
+            boss.lastHitOnPlayer(boss.ticks());
+        }
         if (AbilityRunner.casting()) {
             return;
         }
@@ -158,13 +176,10 @@ public final class BossListener implements Listener {
             if (custom != null && custom > 0) {
                 event.setDamage(custom * boss.phaseDamageMultiplier());
             } else {
-                event.setDamage(event.getDamage() * boss.phaseDamageMultiplier());
+                event.setDamage(event.getDamage() * boss.definition().stats().damageMultiplier() * boss.phaseDamageMultiplier());
             }
         } else {
             event.setDamage(event.getDamage() * boss.definition().stats().damageMultiplier() * boss.phaseDamageMultiplier());
-        }
-        if (victim instanceof Player) {
-            boss.lastHitOnPlayer(boss.ticks());
         }
     }
 
