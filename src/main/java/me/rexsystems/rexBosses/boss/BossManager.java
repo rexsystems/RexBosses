@@ -573,6 +573,10 @@ public final class BossManager {
         double applied = Math.min(dealt, before);
         boss.health(before - applied);
         if (attacker != null) {
+            if (boss.ticks() - boss.lastHurtByPlayer() > 100L) {
+                // A new engagement: give the boss a fair chance to reach its attackers before anti-cheese steps in.
+                boss.lastHitOnPlayer(boss.ticks());
+            }
             boss.lastHurtByPlayer(boss.ticks());
             if (!(settings().ignoreCreative() && attacker.getGameMode() == GameMode.CREATIVE)) {
                 boss.damage().record(attacker.getUniqueId(), attacker.getName(), applied, System.currentTimeMillis());

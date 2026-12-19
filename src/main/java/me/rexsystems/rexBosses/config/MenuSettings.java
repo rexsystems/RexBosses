@@ -23,7 +23,7 @@ public record MenuSettings(String bossesTitle, String topTitle, String claimTitl
         List<String> ignored = new ArrayList<>();
         return new MenuSettings(
                 section.getString("bosses-title", "<dark_gray>Bosses"),
-                section.getString("top-title", "<dark_gray>Boss leaderboard <gray>({boss})"),
+                section.getString("top-title", "<dark_gray>Boss leaderboard <gray>({name})"),
                 section.getString("claim-title", "<dark_gray>Unclaimed boss loot"),
                 section.getString("info-title", "<dark_gray>{name}"),
                 item(section, "filler", ignored, Material.GRAY_STAINED_GLASS_PANE, " ", List.of()),

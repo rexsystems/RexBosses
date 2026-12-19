@@ -64,7 +64,7 @@ anti-cheese:
 
 menus:
   bosses-title: '<dark_gray>Bosses'
-  top-title: '<dark_gray>Leaderboard <gray>» {boss}'
+  top-title: '<dark_gray>Leaderboard <gray>» {name}'
   claim-title: '<dark_gray>Unclaimed boss loot'
   boss-lore:
     - '<gray>Health: <white>{max_health} <red>❤'
