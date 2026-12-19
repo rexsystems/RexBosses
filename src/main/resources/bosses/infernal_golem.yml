@@ -1,0 +1,154 @@
+# The Infernal Golem: a slow, heavy melee boss that rains fire and jumps on its enemies.
+
+name: '<gradient:#ffb347:#ff3d00><bold>Infernal Golem</bold></gradient>'
+type: IRON_GOLEM
+health: 6000
+
+description:
+  - '<gray>A walking furnace. It crushes'
+  - '<gray>anyone close and rains fire on the rest.'
+
+attributes:
+  damage: 16
+  armor: 18
+  armor-toughness: 8
+  speed: 0.24
+  knockback-resistance: 1.0
+  follow-range: 48
+  scale: 1.5
+
+immune-to: [FALL, FIRE, FIRE_TICK, LAVA, SUFFOCATION, DROWNING, ENTITY_EXPLOSION, BLOCK_EXPLOSION]
+effects: ['fire_resistance:1']
+
+boss-bar:
+  color: RED
+  style: NOTCHED_12
+
+aggro:
+  mode: TOP_DAMAGE   # chases whoever hurts it most, so tanks have a job
+  retarget: 10s
+
+ability-interval: 2.5s
+
+phases:
+  molten:
+    health-below: 50
+    name: Molten
+    message: '<gold>🔥 <bold>The Infernal Golem melts its armor into lava!</bold>'
+    title: '<gold><bold>MOLTEN'
+    bar-color: YELLOW
+    speed-multiplier: 1.25
+    damage-multiplier: 1.25
+    shield: 4s
+    summon:
+      type: BLAZE
+      count: 3
+      name: '<gold>Ember'
+      health: 30
+      lifetime: 45s
+
+abilities:
+  ground-pound:
+    type: LEAP
+    radius: 4
+    damage: 10
+    knockback: 1.2
+    target: FARTHEST     # jumps on players who try to keep their distance
+    range: 22
+    cooldown: 10s
+  meteor-shower:
+    type: METEOR
+    count: 6
+    radius: 3
+    damage: 9
+    fire: 4s
+    warning: 1.75s
+    target: RANDOM
+    max-targets: 5
+    cooldown: 16s
+    message: '<gold>🔥 <gray>Fire falls from the sky!'
+  fireball:
+    type: PROJECTILE
+    projectile: FIREBALL
+    count: 2
+    damage: 8
+    power: 1.5
+    speed: 1.2
+    target: TARGET
+    cooldown: 8s
+  heat-wave:
+    type: SHOCKWAVE
+    radius: 7
+    damage: 8
+    knockback: 1.6
+    vertical: 0.6
+    warning: 1s
+    particle: FLAME
+    cooldown: 12s
+  eruption:
+    type: EXPLOSION
+    power: 3.5
+    cooldown: 25s
+    phases: [1]
+    message: '<red>The ground erupts!'
+  scorch:
+    type: FIRE
+    fire: 6s
+    damage: 4
+    target: ALL
+    range: 10
+    cooldown: 20s
+    phases: [1]
+
+spawn:
+  max-alive: 1
+  leash-radius: 35
+  empty-timeout: 3m
+  empty-action: HEAL
+  despawn-after: 40m
+
+egg:
+  item:
+    material: MAGMA_CUBE_SPAWN_EGG
+    name: '<gradient:#ffb347:#ff3d00><bold>Infernal Golem Egg</bold></gradient>'
+    lore:
+      - '<gray>Right click a block to summon'
+      - '<gray>the <gold>Infernal Golem</gold>.'
+    glow: true
+
+menu-icon:
+  material: MAGMA_BLOCK
+
+drops:
+  xp: 500
+
+rewards:
+  min-damage-percent: 4
+  tiers:
+    '1':
+      money: 10000
+      xp: 500
+      items:
+        - material: NETHERITE_INGOT
+        - material: ANCIENT_DEBRIS
+          amount: 2-4
+    '2-3':
+      money: 5000
+      items:
+        - material: NETHERITE_SCRAP
+          amount: 2
+        - material: GOLD_BLOCK
+          amount: 4
+    participants:
+      money: 500
+      # rolls: picks this many items from the list, weighted by chance, instead of rolling each one
+      rolls: 1
+      items:
+        - material: GOLD_INGOT
+          amount: 8
+          chance: 60
+        - material: BLAZE_ROD
+          amount: 6
+          chance: 30
+        - material: TOTEM_OF_UNDYING
+          chance: 10

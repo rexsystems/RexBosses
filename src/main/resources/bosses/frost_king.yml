@@ -1,0 +1,231 @@
+# The Frost King: a ranged ice boss that punishes players who stand still.
+# Every option is explained here; the other example bosses only show what they change.
+
+enabled: true
+name: '<gradient:#9be7ff:#2f80ed><bold>Frost King</bold></gradient>'
+# Any mob: ZOMBIE, SKELETON, WITHER_SKELETON, RAVAGER, IRON_GOLEM, WARDEN, BLAZE, EVOKER, PIGLIN_BRUTE and more.
+type: STRAY
+# Health can be anything. Bosses keep their own health pool, so 25000 works without touching spigot.yml.
+health: 2500
+name-visible: true
+glowing: false
+silent: false
+baby: false
+
+description:
+  - '<gray>A frozen tyrant who fires ice'
+  - '<gray>and freezes anyone who stands still.'
+
+attributes:
+  damage: 9               # melee damage (not every mob has melee)
+  damage-multiplier: 1.0  # multiplies all damage the boss deals, arrows included
+  armor: 12
+  armor-toughness: 4
+  speed: 0.27
+  knockback-resistance: 0.8
+  follow-range: 40
+  scale: 1.6              # size, 1.21+
+  max-damage-per-hit: 0   # 0 = no cap; set it to stop one-shots from overpowered gear
+
+# Damage types that do nothing: FALL, FIRE, FIRE_TICK, LAVA, DROWNING, SUFFOCATION, PROJECTILE, ENTITY_EXPLOSION, BLOCK_EXPLOSION, FREEZE, POISON, WITHER, MAGIC, LIGHTNING
+immune-to: [FALL, FREEZE, DROWNING, SUFFOCATION]
+
+# Permanent potion effects on the boss.
+effects: []
+
+equipment:
+  helmet:
+    material: DIAMOND_HELMET
+    enchantments: ['protection:4']
+    glow: true
+  chestplate:
+    material: LEATHER_CHESTPLATE
+    color: '#bde8ff'
+  leggings:
+    material: LEATHER_LEGGINGS
+    color: '#bde8ff'
+  boots:
+    material: DIAMOND_BOOTS
+  main-hand:
+    material: BOW
+    enchantments: ['power:4']
+    drop-chance: 0.0
+
+boss-bar:
+  enabled: true
+  text: '{name} <dark_gray>| <white>{health}<gray>/{max_health} <red>❤ <dark_gray>| <aqua>Phase {phase}'
+  color: BLUE        # PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE
+  style: NOTCHED_10  # PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20
+  range: 48
+
+# Who the boss chases: NEAREST, TOP_DAMAGE (whoever hurt it most), RANDOM or VANILLA.
+aggro:
+  mode: NEAREST
+  retarget: 8s
+
+# Time between any two abilities. Each ability also has its own cooldown.
+ability-interval: 3s
+
+# Phases start when health drops below the percent and never go back.
+phases:
+  enraged:
+    health-below: 60
+    name: Enraged
+    message: '<aqua>❄ <bold>The Frost King is enraged!</bold> The air turns to ice.'
+    title: '<aqua><bold>ENRAGED'
+    subtitle: '<gray>The Frost King grows stronger'
+    bar-color: PURPLE
+    speed-multiplier: 1.15
+    damage-multiplier: 1.2
+    shield: 3s
+    summon:
+      type: STRAY
+      count: 3
+      name: '<aqua>Frozen Guard'
+      health: 40
+      lifetime: 60s
+  last-stand:
+    health-below: 25
+    name: Last stand
+    message: '<dark_aqua>❄ <bold>The blizzard begins!</bold> Keep moving!'
+    title: '<dark_aqua><bold>LAST STAND'
+    bar-color: RED
+    damage-multiplier: 1.4
+    effects: ['speed:1']
+    heal: 5%
+
+abilities:
+  ice-shards:
+    type: PROJECTILE
+    projectile: SNOWBALL     # FIREBALL, SMALL_FIREBALL, WITHER_SKULL, ARROW, SNOWBALL, TRIDENT, SHULKER_BULLET, WIND_CHARGE
+    count: 4                 # volleys
+    damage: 4
+    speed: 1.8
+    spread: 0.15
+    target: ALL              # NEAREST, FARTHEST, RANDOM, ALL, TARGET, TOP_DAMAGE
+    max-targets: 4
+    range: 24
+    cooldown: 7s
+  frost-nova:
+    type: FREEZE
+    duration: 3s
+    damage: 3
+    target: NEAREST
+    max-targets: 3
+    range: 8
+    cooldown: 14s
+    message: '<aqua>❄ <gray>You are frozen solid!'
+  glacial-slam:
+    type: SHOCKWAVE
+    radius: 6
+    damage: 7
+    knockback: 1.3
+    warning: 1.2s           # red circle shows where it hits; step out to dodge
+    cooldown: 12s
+    phases: [1, 2]          # 0 is the opening phase, 1 the first phase above, and so on
+  blizzard:
+    type: METEOR
+    particle: SNOWFLAKE
+    count: 7
+    radius: 2.5
+    damage: 6
+    warning: 1.5s
+    target: RANDOM
+    max-targets: 4
+    cooldown: 18s
+    phases: [2]
+    message: '<dark_aqua>❄ <gray>Ice falls from the sky!'
+
+spawn:
+  arena: ''               # default arena name for scheduled spawns and /boss spawn from console
+  max-alive: 1
+  leash-radius: 40        # pulled back home if it walks further (arena radius is used when bigger)
+  leash-heal: false
+  empty-timeout: 2m       # nobody fighting for this long...
+  empty-action: HEAL      # ...then HEAL (reset fight), DESPAWN or NOTHING
+  despawn-after: 30m      # 0 = never
+  spawn-shield: 2s
+  announce: true
+  lightning: true
+  spawn-sound: 'entity.wither.spawn 3 1'
+  death-sound: 'ui.toast.challenge_complete 1 1'
+  # spawn-message and death-message replace the default announcements from config.yml for this boss.
+  # spawn-message: ['<aqua>The Frost King awakens!']
+  commands: []            # console commands when it spawns
+  death-commands: []      # console commands when it dies
+
+egg:
+  enabled: true
+  arena-only: false
+  cooldown: 0
+  worlds: []
+  item:
+    material: STRAY_SPAWN_EGG
+    name: '<gradient:#9be7ff:#2f80ed><bold>Frost King Egg</bold></gradient>'
+    lore:
+      - '<gray>Right click a block to summon'
+      - '<gray>the <aqua>Frost King</aqua>.'
+      - ''
+      - '<dark_gray>RexBosses'
+    glow: true
+
+schedule:
+  enabled: false
+  arena: frost_peak       # make it with /boss arena create frost_peak 30
+  times: ['14:00', '20:00']
+  days: []                # empty = every day; or [monday, friday], [weekends]
+  # every: 3h             # use instead of times for a fixed interval
+  min-players: 3
+  warnings: [5m, 1m, 30s, 10s]
+  skip-if-alive: true
+
+menu-icon:
+  material: PACKED_ICE
+
+drops:
+  vanilla: false
+  xp: 250
+  minions: false
+
+rewards:
+  min-damage-percent: 3
+  # A player gets every tier they match. Keys: 1, 2-3, 4+, top-5, participants, last-hit.
+  tiers:
+    '1':
+      message: '<gold>★ <yellow>You were the MVP of the Frost King fight!'
+      money: 5000
+      xp: 300
+      commands: []
+      items:
+        - material: DIAMOND
+          amount: 8
+        - material: NETHERITE_SCRAP
+          amount: 2
+          chance: 50
+        - material: ENCHANTED_GOLDEN_APPLE
+          chance: 15
+    '2-3':
+      money: 2500
+      xp: 150
+      items:
+        - material: DIAMOND
+          amount: 4
+        - material: GOLDEN_APPLE
+          amount: 2
+    '4-10':
+      money: 1000
+      items:
+        - material: DIAMOND
+          amount: 1-2
+    participants:
+      money: 250
+      items:
+        - material: BLUE_ICE
+          amount: 8
+    last-hit:
+      message: '<aqua>You landed the final blow!'
+      items:
+        - material: PACKED_ICE
+          amount: 16
+          name: '<aqua>Shard of the Frost King'
+          glow: true

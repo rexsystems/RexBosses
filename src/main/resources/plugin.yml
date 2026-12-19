@@ -1,0 +1,65 @@
+name: RexBosses
+version: '${project.version}'
+main: me.rexsystems.rexBosses.RexBosses
+api-version: '1.21'
+folia-supported: true
+authors: [RexSystems]
+description: Custom bosses with phases, abilities, schedules, arenas and top damage rewards
+website: https://rexsystems.me
+softdepend: [PlaceholderAPI, Vault]
+
+commands:
+  rexbosses:
+    description: Boss menu, leaderboards, rewards and admin tools
+    aliases: [boss, bosses, rb]
+    usage: /rexbosses help
+
+permissions:
+  rexbosses.use:
+    description: Open the boss menu and see boss info, stats and schedules
+    default: true
+  rexbosses.top:
+    description: See the boss leaderboards
+    default: true
+  rexbosses.claim:
+    description: Claim boss loot that didn't fit in the inventory
+    default: true
+  rexbosses.egg.use:
+    description: Use boss spawn eggs (or rexbosses.egg.use.<boss> for one boss)
+    default: true
+  rexbosses.stats.others:
+    description: See other players' boss stats
+    default: op
+  rexbosses.bypass.cooldown:
+    description: Skip spawn egg cooldowns
+    default: op
+  rexbosses.admin:
+    description: Every RexBosses admin command
+    default: op
+    children:
+      rexbosses.admin.spawn: true
+      rexbosses.admin.kill: true
+      rexbosses.admin.egg: true
+      rexbosses.admin.arena: true
+      rexbosses.admin.reload: true
+      rexbosses.admin.reset: true
+      rexbosses.stats.others: true
+      rexbosses.bypass.cooldown: true
+  rexbosses.admin.spawn:
+    description: Spawn bosses with /boss spawn
+    default: op
+  rexbosses.admin.kill:
+    description: Remove living bosses with /boss kill
+    default: op
+  rexbosses.admin.egg:
+    description: Give boss spawn eggs
+    default: op
+  rexbosses.admin.arena:
+    description: Make and edit arenas
+    default: op
+  rexbosses.admin.reload:
+    description: Reload the config and boss files
+    default: op
+  rexbosses.admin.reset:
+    description: Reset boss stats
+    default: op

@@ -1,0 +1,146 @@
+# The Shadow Reaper: a fast assassin that blinks behind players, blinds them and heals from the dark.
+
+name: '<gradient:#b06ab3:#4568dc><bold>Shadow Reaper</bold></gradient>'
+type: WITHER_SKELETON
+health: 4000
+
+description:
+  - '<gray>Blinks behind its prey, blinds it'
+  - '<gray>and calls spirits to its side.'
+
+attributes:
+  damage: 12
+  armor: 10
+  speed: 0.32
+  knockback-resistance: 0.6
+  scale: 1.3
+
+immune-to: [FALL, WITHER, SUFFOCATION, FIRE, FIRE_TICK]
+
+equipment:
+  helmet:
+    material: NETHERITE_HELMET
+  main-hand:
+    material: NETHERITE_HOE
+    glow: true
+
+boss-bar:
+  color: PURPLE
+  style: NOTCHED_10
+  text: '{name} <dark_gray>| <light_purple>{percent}%'
+
+aggro:
+  mode: RANDOM
+  retarget: 6s
+
+phases:
+  veil:
+    health-below: 70
+    message: '<light_purple>☠ <bold>The Shadow Reaper fades into the dark...</bold>'
+    shield: 5s
+    summon:
+      type: VEX
+      count: 4
+      name: '<light_purple>Lost Soul'
+      health: 14
+      lifetime: 30s
+  harvest:
+    health-below: 30
+    message: '<dark_purple>☠ <bold>The harvest begins!</bold>'
+    title: '<dark_purple><bold>HARVEST'
+    bar-color: RED
+    speed-multiplier: 1.2
+    damage-multiplier: 1.35
+
+abilities:
+  shadow-step:
+    type: TELEPORT
+    mode: BEHIND         # BEHIND, TO or RANDOM
+    target: RANDOM
+    range: 20
+    cooldown: 7s
+  soul-beam:
+    type: LASER
+    damage: 11
+    radius: 1.2
+    warning: 1.25s       # the beam locks on first; sidestep it
+    target: TOP_DAMAGE
+    max-targets: 1
+    range: 24
+    cooldown: 11s
+    particle: SOUL_FIRE_FLAME
+  grasp:
+    type: PULL
+    range: 14
+    knockback: 1.1
+    damage: 3
+    cooldown: 15s
+    message: '<dark_purple>☠ <gray>The Reaper drags you closer!'
+  dread:
+    type: POTION
+    effects: ['blindness:1:3', 'wither:1:5', 'slowness:2:4']
+    target: NEAREST
+    max-targets: 3
+    range: 10
+    cooldown: 16s
+  siphon:
+    type: HEAL
+    amount: 4%
+    max-health: 60       # only below 60% health
+    cooldown: 25s
+    message: '<light_purple>The Reaper drinks the darkness and heals!'
+  spirits:
+    type: SUMMON
+    count: 3
+    max-alive: 6
+    cooldown: 30s
+    phases: [2]
+    minion:
+      type: VEX
+      name: '<dark_purple>Wraith'
+      health: 16
+      lifetime: 25s
+
+spawn:
+  max-alive: 1
+  leash-radius: 35
+  empty-timeout: 2m
+  empty-action: DESPAWN
+  despawn-after: 30m
+
+egg:
+  item:
+    material: WITHER_SKELETON_SPAWN_EGG
+    name: '<gradient:#b06ab3:#4568dc><bold>Shadow Reaper Egg</bold></gradient>'
+    lore:
+      - '<gray>Right click a block to summon'
+      - '<gray>the <light_purple>Shadow Reaper</light_purple>.'
+    glow: true
+
+menu-icon:
+  material: WITHER_SKELETON_SKULL
+
+drops:
+  xp: 400
+
+rewards:
+  min-damage-percent: 3
+  tiers:
+    top-3:
+      money: 4000
+      items:
+        - material: NETHERITE_SCRAP
+          amount: 1-2
+        - material: WITHER_SKELETON_SKULL
+          chance: 40
+    '4+':
+      money: 1000
+      items:
+        - material: DIAMOND
+          amount: 2
+    participants:
+      xp: 100
+    last-hit:
+      items:
+        - material: NETHER_STAR
+          chance: 25

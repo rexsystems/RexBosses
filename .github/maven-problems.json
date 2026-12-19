@@ -1,0 +1,25 @@
+{
+  "problemMatcher": [
+    {
+      "owner": "javac",
+      "pattern": [
+        {
+          "regexp": "^\\[ERROR\\] (/[^:]+\\.java):\\[(\\d+),(\\d+)\\] (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "message": 4
+        }
+      ]
+    },
+    {
+      "owner": "surefire",
+      "pattern": [
+        {
+          "regexp": "^\\[ERROR\\]\\s+(\\S+\\.\\S+:\\d+ .*)$",
+          "message": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+# RexBosses by RexSystems
+# Bosses live in plugins/RexBosses/bosses/, one file per boss. Arenas are made in game with /boss arena create.
+# Text uses MiniMessage (<red>, <gradient:#ff0000:#00ff00>, <bold>) and also & colour codes.
+
+config-version: 1
+
+storage:
+  # sqlite keeps everything in plugins/RexBosses/data.db. Use mysql to share stats between servers.
+  type: sqlite
+  mysql:
+    host: localhost
+    port: 3306
+    database: minecraft
+    username: root
+    password: ''
+    ssl: false
+    table-prefix: rexbosses_
+
+schedule:
+  # Time zone for scheduled spawns, like Europe/Bucharest or America/New_York. "server" uses the server's clock.
+  timezone: server
+
+bosses:
+  # Ticks between boss brain updates (abilities, boss bar, leash). 10 is a good balance; lower is snappier.
+  tick-rate: 10
+  # Most bosses alive at once on the whole server.
+  max-active: 10
+  # Who hears spawn and death announcements: -1 for everyone, or a radius in blocks around the boss.
+  announce-range: -1
+  # Let boss explosions and abilities break blocks. Off keeps builds and arenas safe.
+  block-damage: false
+  # Minions never hurt their own boss or each other.
+  minions-friendly: true
+
+damage:
+  # Players outside a boss's arena can't hurt it, so nobody farms it from safety.
+  arena-only: true
+  # Damage from creative mode players doesn't count toward rewards.
+  ignore-creative: true
+  # Damage from tamed pets counts for their owner.
+  count-pets: true
+
+rewards:
+  # Default share of the total damage a player needs to get any reward. Each boss can set its own.
+  min-damage-percent: 3
+  # Items that don't fit: "claim" keeps them safe in /boss claim, "drop" drops them at the player's feet.
+  full-inventory: claim
+  # How many top damagers the death announcement lists.
+  death-message-top: 3
+
+leaderboard:
+  # Players shown in /boss top and the top placeholders (max 28 in the menu).
+  size: 10
+  # How often the leaderboard placeholders refresh.
+  refresh: 60s
+
+anti-cheese:
+  # If players keep hitting the boss from a place it can't reach (pillars, holes, boats), the boss comes to them.
+  enabled: true
+  # How long the boss may go without landing a hit while being attacked.
+  stuck-time: 8s
+  # TELEPORT moves the boss next to the player; PULL yanks the player to the boss.
+  action: TELEPORT
+
+menus:
+  bosses-title: '<dark_gray>Bosses'
+  top-title: '<dark_gray>Leaderboard <gray>» {boss}'
+  claim-title: '<dark_gray>Unclaimed boss loot'
+  boss-lore:
+    - '<gray>Health: <white>{max_health} <red>❤'
+    - '<gray>Status: {status}'
+    - '<gray>Your kills: <white>{kills}'
+    - '<gray>Last MVP: <white>{last_top}'
+    - ''
+    - '<yellow>Click</yellow> <gray>for rewards and top players'
+  boss-admin-lore:
+    - '<red>Shift + left click</red> <gray>to spawn it here'
+    - '<red>Shift + right click</red> <gray>to get a spawn egg'
+  # Every button can be changed: material, name, lore, glow, custom-model-data.
+  items:
+    filler:
+      material: GRAY_STAINED_GLASS_PANE
+      name: ' '
+
+messages:
+  prefix: '<gradient:#ff8a00:#ff3d00><bold>Bosses</bold></gradient> <dark_gray>» <gray>'
+
+  help:
+    - '<noprefix><gradient:#ff8a00:#ff3d00><bold>RexBosses</bold></gradient>'
+    - '<yellow>/{label}</yellow> <gray>- open the boss menu'
+    - '<yellow>/{label} list</yellow> <gray>- every boss and its status'
+    - '<yellow>/{label} info <boss></yellow> <gray>- details about a boss'
+    - '<yellow>/{label} top [boss] [kills|damage|mvp]</yellow> <gray>- leaderboards'
+    - '<yellow>/{label} stats [player]</yellow> <gray>- boss stats'
+    - '<yellow>/{label} next</yellow> <gray>- upcoming scheduled bosses'
+    - '<yellow>/{label} claim</yellow> <gray>- loot that did not fit your inventory'
+  help-admin:
+    - '<noprefix><red>/{label} spawn <boss> [arena]</red> <gray>- spawn a boss here or in an arena'
+    - '<red>/{label} kill <boss|all></red> <gray>- remove living bosses (no rewards)'
+    - '<red>/{label} egg <boss> [player] [amount]</red> <gray>- give spawn eggs'
+    - '<red>/{label} active</red> <gray>- living bosses with health and location'
+    - '<red>/{label} arena <create|delete|list|tp|radius></red> <gray>- manage arenas'
+    - '<red>/{label} resetstats <player|all> [boss] confirm</red> <gray>- clear stats'
+    - '<red>/{label} reload</red> <gray>- reload config and boss files'
+
+  boss-spawned:
+    - '<noprefix>'
+    - '<noprefix>  <gradient:#ff8a00:#ff3d00><bold>⚔ BOSS SPAWNED ⚔</bold></gradient>'
+    - '<noprefix>  {name} <gray>has appeared at <white>{arena}</white> <dark_gray>({world} {x}, {y}, {z})'
+    - '<noprefix>  <gray>Health: <white>{max_health} <red>❤ <gray>- deal damage to earn rewards!'
+    - '<noprefix>'
+  boss-killed:
+    - '<noprefix>'
+    - '<noprefix>  {name} <gray>was slain in <white>{duration}</white> by <white>{players}</white> players!'
+    - '<noprefix>  <gray>Final blow: <yellow>{killer}'
+    - '<noprefix>{top_lines}'
+    - '<noprefix>'
+  death-top-line: '  <gold>#{position}</gold> <white>{player}</white> <dark_gray>- <yellow>{damage}</yellow> <gray>({percent}%)'
+  death-top-empty: '  <gray>Nobody dealt damage.'
+  boss-despawned-empty: '{name} <gray>got bored and reset because nobody was fighting it.'
+  boss-despawned-timeout: '{name} <gray>escaped! You ran out of time.'
+  schedule-warning: '{name} <gray>spawns in <yellow>{time}</yellow> at <white>{arena}</white>!'
+  schedule-skipped-players: '{name} <gray>skipped its spawn: it needs <white>{min}</white> players online.'
+
+  outside-arena: '<red>You must be inside the arena to damage this boss.'
+  boss-shielded: '<aqua>The boss is shielded! Wait for the shield to drop.'
+  reward-summary: '<gray>You placed <gold>#{rank}</gold> on {name}<gray> with <yellow>{damage}</yellow> damage <gray>({percent}%).'
+  reward-too-little: '<gray>You dealt only <white>{percent}%</white> of the damage to {name}<gray>. You need <white>{min_percent}%</white> for rewards.'
+  reward-stored: '<yellow>{count}</yellow> <gray>reward items did not fit. Get them with <yellow>/boss claim</yellow>.'
+  claim-reminder: '<gray>You have <yellow>{count}</yellow> unclaimed boss rewards. Use <yellow>/boss claim</yellow>.'
+  claim-full: '<red>Your inventory is full. The rest stays in /boss claim.'
+
+  egg-used: '<gray>You summoned {name}<gray>!'
+  egg-given: '<gray>Gave <white>{amount}x</white> {name} <gray>egg to <white>{player}</white>.'
+  egg-disabled: '<red>This boss egg can''t be used right now.'
+  egg-wrong-world: '<red>This boss egg doesn''t work in this world.'
+  egg-arena-only: '<red>This boss egg only works inside a boss arena.'
+  egg-cooldown: '<red>You can use this egg again in {time}.'
+
+  spawned: '<gray>Spawned {name}<gray>.'
+  spawn-limit: '<red>{name} <red>is already alive (max {max}).'
+  spawn-global-limit: '<red>Too many bosses are alive right now.'
+  spawn-cancelled: '<red>Another plugin cancelled the spawn.'
+  spawn-blocked: '<red>The spawn was blocked, probably by a protection plugin (mob-spawning flag).'
+  spawn-failed: '<red>The boss could not be spawned. Check the console.'
+  spawn-failed-world: '<red>That world is not loaded.'
+  killed: '<gray>Removed <white>{count}</white> bosses.'
+
+  status-alive: '<green>Alive</green> <gray>({percent}%)'
+  status-next: '<yellow>Next in {time}'
+  status-idle: '<gray>Waiting'
+  never-killed: 'nobody yet'
+  placeholder-no-schedule: 'not scheduled'
+  placeholder-empty-name: '-'
+
+  metric-kills: 'Kills'
+  metric-damage: 'Damage'
+  metric-top: 'MVP finishes'
+  all-bosses: 'All bosses'
+  all-bosses-lore: '<gray>Totals across every boss.'
+  top-empty: '<gray>Nobody has fought this boss yet.'
+  info-lore:
+    - '<gray>Health: <white>{max_health} <red>❤'
+    - '<gray>Phases: <white>{phases} <dark_gray>| <gray>Abilities: <white>{abilities}'
+    - '<gray>Status: {status}'
+    - '<gray>Next spawn: <white>{next}'
+    - '<gray>Last MVP: <white>{last_top} <dark_gray>({last_ago} ago)'
+  info-rewards-header: '<gold>Rewards <gray>(need {min_percent}% of the damage):'
+  info-reward-line: ' <yellow>{tier}</yellow> <dark_gray>» <gray>{summary}'
+  info-extra: 'bonus'
+  tier-last-hit: 'Final blow'
+  tier-participants: 'Everyone'
+
+  list-header: '<gray>Bosses (<white>{count}</white>):'
+  list-line: '<noprefix> <dark_gray>•</dark_gray> {name} <dark_gray>({id})</dark_gray> <gray>- {status} <dark_gray>|</dark_gray> <gray>Your kills: <white>{kills}'
+  info:
+    - '{name} <dark_gray>({id})'
+    - '<noprefix> <gray>Type: <white>{type}</white> <dark_gray>|</dark_gray> <gray>Health: <white>{max_health}'
+    - '<noprefix> <gray>Phases: <white>{phases}</white> <dark_gray>|</dark_gray> <gray>Abilities: <white>{abilities}'
+    - '<noprefix> <gray>Status: {status} <dark_gray>|</dark_gray> <gray>Next spawn: <white>{next}'
+    - '<noprefix> <gray>Your kills: <white>{kills}</white> <dark_gray>|</dark_gray> <gray>Last MVP: <white>{last_top}'
+  top-header: '<gray>Top <white>{metric}</white> for <white>{boss}</white>:'
+  top-line: '<noprefix> <gold>#{position}</gold> <white>{player}</white> <dark_gray>-</dark_gray> <yellow>{value}'
+  stats-header: '<white>{player}</white><gray>: <white>{kills}</white> kills, <white>{damage}</white> damage, <white>{top}</white> MVP finishes.'
+  stats-line: '<noprefix> <dark_gray>•</dark_gray> {name}<gray>: <white>{kills}</white> kills, <white>{damage}</white> damage, <white>{top}</white> MVP'
+  next-header: '<gray>Upcoming bosses:'
+  next-line: '<noprefix> <dark_gray>•</dark_gray> {name} <gray>in <yellow>{time}</yellow> at <white>{arena}'
+  next-none: '<gray>No bosses are scheduled.'
+  active-none: '<gray>No bosses are alive.'
+  active-line: '<noprefix> <dark_gray>•</dark_gray> {name} <gray>{health}/{max_health} (phase {phase}) at <white>{world} {x}, {y}, {z}</white>, {players} fighters, {age}'
+  arena-none: '<gray>No arenas yet. Stand where a boss should spawn and use <yellow>/boss arena create <name> [radius]</yellow>.'
+  arena-line: '<noprefix> <dark_gray>•</dark_gray> <white>{arena}</white> <gray>in {world} at {x}, {y}, {z}, radius {radius}'
+  arena-created: '<gray>Arena <white>{arena}</white> saved here with radius <white>{radius}</white>.'
+  arena-deleted: '<gray>Arena <white>{arena}</white> deleted.'
+  arena-radius: '<gray>Arena <white>{arena}</white> radius is now <white>{radius}</white>.'
+  unknown-arena: '<red>No arena called {arena}. See /boss arena list.'
+  reset-confirm: '<red>This deletes stats for good. Run <yellow>{command}</yellow> to confirm.'
+  reset-done: '<gray>Removed <white>{count}</white> stat rows.'
+  reloaded: '<gray>Reloaded. <white>{count}</white> bosses loaded; check the console for any problems in boss files.'
+
+  unknown-command: '<red>Unknown command. Try /{label} help.'
+  unknown-boss: '<red>No boss called {boss}. See /boss list.'
+  unknown-player: '<red>No player called {player} has played here.'
+  players-only: '<red>Only players can do that.'
+  no-permission: '<red>You don''t have permission to do that.'
+  usage: '<red>Usage: {usage}'
