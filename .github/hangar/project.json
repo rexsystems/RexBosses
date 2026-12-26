@@ -1,0 +1,27 @@
+{
+  "name": "RexBosses",
+  "repo": "rexsystems/RexBosses",
+  "description": "Custom bosses with phases, abilities, schedules, arenas and top damage rewards",
+  "category": "gameplay",
+  "keywords": [
+    "bosses",
+    "mobs",
+    "events",
+    "arena",
+    "rewards"
+  ],
+  "tags": [
+    "SUPPORTS_FOLIA"
+  ],
+  "files": [
+    {
+      "glob": "target/*.jar",
+      "platforms": [
+        "PAPER"
+      ]
+    }
+  ],
+  "min_versions": {
+    "PAPER": "1.21"
+  }
+}
